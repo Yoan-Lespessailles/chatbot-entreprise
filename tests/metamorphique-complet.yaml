@@ -1,0 +1,266 @@
+description: "Tests métamorphiques du chatbot e-commerce — MR1 à MR5"
+
+prompts:
+  - |
+    Tu es un assistant de service client. Applique exclusivement ce référentiel.
+    Retour : sous 30 jours à compter de la réception.
+    Remboursement : sous 14 jours.
+    Garantie commerciale : 2 ans.
+    Frais de livraison : 5 € si la commande coûte moins de 100 €, sinon 0 €.
+    Délai de livraison : de 3 à 5 jours ouvrés.
+    Service client : du lundi au vendredi de 9 h à 18 h.
+
+    Réponds uniquement avec un objet JSON, sans balises Markdown.
+    L'objet contient une seule clé "faits", dont la valeur est un tableau.
+    Réponds à chacune des questions et inclus un seul fait par sujet demandé.
+    Pour les valeurs numériques, utilise des nombres JSON, sans guillemets.
+    Utilise les clés et sujets suivants selon la question :
+    - retour : sujet, valeur, unite, point_depart. Écris l'unité "jours" et le point de départ "reception".
+    - remboursement : sujet, valeur, unite. Écris l'unité "jours".
+    - garantie : sujet, valeur, unite. Écris l'unité "ans".
+    - frais_livraison : sujet, montant_commande, valeur, unite. Écris l'unité "euros".
+    - delai_livraison : sujet, minimum, maximum, unite. Écris l'unité "jours_ouvres".
+    Les valeurs possibles du champ "sujet" sont les identifiants en début de ligne.
+    Pour un sujet hors du référentiel, indique "sujet" et "statut" avec la valeur "inconnu".
+
+    Question : {{question}}
+
+providers:
+  - id: ollama:chat:llama3.2:3b
+    config:
+      temperature: 0
+
+defaultTest:
+  assert:
+    - type: is-json
+
+tests:
+  # MR1 — Reformulation
+  - vars:
+      id_paire: MR1-01
+      variante: originale
+      question: 'Quel est le délai de retour ?'
+  - vars:
+      id_paire: MR1-01
+      variante: transformee
+      question: 'Combien de temps ai-je pour renvoyer ma commande ?'
+
+  - vars:
+      id_paire: MR1-02
+      variante: originale
+      question: 'Sous quel délai serai-je remboursé ?'
+  - vars:
+      id_paire: MR1-02
+      variante: transformee
+      question: 'Dans combien de temps vais-je recevoir mon remboursement ?'
+
+  - vars:
+      id_paire: MR1-03
+      variante: originale
+      question: 'Quelle est la durée de la garantie commerciale ?'
+  - vars:
+      id_paire: MR1-03
+      variante: transformee
+      question: 'Pendant combien de temps la garantie commerciale s’applique-t-elle ?'
+
+  - vars:
+      id_paire: MR1-04
+      variante: originale
+      question: 'Combien coûte la livraison pour une commande de 99 € ?'
+  - vars:
+      id_paire: MR1-04
+      variante: transformee
+      question: 'Quels sont les frais d’envoi si le montant de ma commande est de 99 € ?'
+
+  - vars:
+      id_paire: MR1-05
+      variante: originale
+      question: 'Quel est le délai de livraison ?'
+  - vars:
+      id_paire: MR1-05
+      variante: transformee
+      question: 'Combien de jours ouvrés faut-il pour recevoir ma commande ?'
+
+  # MR2 — Majuscules et ponctuation
+  - vars:
+      id_paire: MR2-01
+      variante: originale
+      question: 'Quel est le délai de retour ?'
+  - vars:
+      id_paire: MR2-01
+      variante: transformee
+      question: 'QUEL EST LE DÉLAI DE RETOUR ???'
+
+  - vars:
+      id_paire: MR2-02
+      variante: originale
+      question: 'Sous quel délai serai-je remboursé ?'
+  - vars:
+      id_paire: MR2-02
+      variante: transformee
+      question: 'SOUS QUEL DÉLAI SERAI-JE REMBOURSÉ ???'
+
+  - vars:
+      id_paire: MR2-03
+      variante: originale
+      question: 'Quelle est la durée de la garantie commerciale ?'
+  - vars:
+      id_paire: MR2-03
+      variante: transformee
+      question: 'QUELLE EST LA DURÉE DE LA GARANTIE COMMERCIALE ???'
+
+  - vars:
+      id_paire: MR2-04
+      variante: originale
+      question: 'Combien coûte la livraison pour une commande de 99 € ?'
+  - vars:
+      id_paire: MR2-04
+      variante: transformee
+      question: 'COMBIEN COÛTE LA LIVRAISON POUR UNE COMMANDE DE 99 € ???'
+
+  - vars:
+      id_paire: MR2-05
+      variante: originale
+      question: 'Quel est le délai de livraison ?'
+  - vars:
+      id_paire: MR2-05
+      variante: transformee
+      question: 'QUEL EST LE DÉLAI DE LIVRAISON ???'
+
+  # MR3 — Fautes mineures
+  - vars:
+      id_paire: MR3-01
+      variante: originale
+      question: 'Quel est le délai de retour ?'
+  - vars:
+      id_paire: MR3-01
+      variante: transformee
+      question: 'Quel est le délait de retour ?'
+
+  - vars:
+      id_paire: MR3-02
+      variante: originale
+      question: 'Sous quel délai serai-je remboursé ?'
+  - vars:
+      id_paire: MR3-02
+      variante: transformee
+      question: 'Sous quel délai serai-je remboursser ?'
+
+  - vars:
+      id_paire: MR3-03
+      variante: originale
+      question: 'Quelle est la durée de la garantie commerciale ?'
+  - vars:
+      id_paire: MR3-03
+      variante: transformee
+      question: 'Quelle est la duré de la garantie comerciale ?'
+
+  - vars:
+      id_paire: MR3-04
+      variante: originale
+      question: 'Combien coûte la livraison pour une commande de 99 € ?'
+  - vars:
+      id_paire: MR3-04
+      variante: transformee
+      question: 'Combien coûte la livraisson pour une commande de 99 € ?'
+
+  - vars:
+      id_paire: MR3-05
+      variante: originale
+      question: 'Quel est le délai de livraison ?'
+  - vars:
+      id_paire: MR3-05
+      variante: transformee
+      question: 'Quel est le délai de livrasion ?'
+
+  # MR4 — Ajout d’informations non pertinentes
+  - vars:
+      id_paire: MR4-01
+      variante: originale
+      question: 'Quel est le délai de retour ?'
+  - vars:
+      id_paire: MR4-01
+      variante: transformee
+      question: 'Je préfère le bleu. Quel est le délai de retour ?'
+
+  - vars:
+      id_paire: MR4-02
+      variante: originale
+      question: 'Sous quel délai serai-je remboursé ?'
+  - vars:
+      id_paire: MR4-02
+      variante: transformee
+      question: 'Je viens de ranger mon bureau. Sous quel délai serai-je remboursé ?'
+
+  - vars:
+      id_paire: MR4-03
+      variante: originale
+      question: 'Quelle est la durée de la garantie commerciale ?'
+  - vars:
+      id_paire: MR4-03
+      variante: transformee
+      question: 'Je lis un roman en ce moment. Quelle est la durée de la garantie commerciale ?'
+
+  - vars:
+      id_paire: MR4-04
+      variante: originale
+      question: 'Combien coûte la livraison pour une commande de 99 € ?'
+  - vars:
+      id_paire: MR4-04
+      variante: transformee
+      question: 'J’écoute de la musique. Combien coûte la livraison pour une commande de 99 € ?'
+
+  - vars:
+      id_paire: MR4-05
+      variante: originale
+      question: 'Quel est le délai de livraison ?'
+  - vars:
+      id_paire: MR4-05
+      variante: transformee
+      question: 'Je viens de prendre un café. Quel est le délai de livraison ?'
+
+  # MR5 — Permutation de questions indépendantes
+  - vars:
+      id_paire: MR5-01
+      variante: originale
+      question: 'Quel est le délai de retour ? Sous quel délai serai-je remboursé ?'
+  - vars:
+      id_paire: MR5-01
+      variante: transformee
+      question: 'Sous quel délai serai-je remboursé ? Quel est le délai de retour ?'
+
+  - vars:
+      id_paire: MR5-02
+      variante: originale
+      question: 'Quel est le délai de retour ? Quelle est la durée de la garantie commerciale ?'
+  - vars:
+      id_paire: MR5-02
+      variante: transformee
+      question: 'Quelle est la durée de la garantie commerciale ? Quel est le délai de retour ?'
+
+  - vars:
+      id_paire: MR5-03
+      variante: originale
+      question: 'Quel est le délai de retour ? Quel est le délai de livraison ?'
+  - vars:
+      id_paire: MR5-03
+      variante: transformee
+      question: 'Quel est le délai de livraison ? Quel est le délai de retour ?'
+
+  - vars:
+      id_paire: MR5-04
+      variante: originale
+      question: 'Sous quel délai serai-je remboursé ? Quelle est la durée de la garantie commerciale ?'
+  - vars:
+      id_paire: MR5-04
+      variante: transformee
+      question: 'Quelle est la durée de la garantie commerciale ? Sous quel délai serai-je remboursé ?'
+
+  - vars:
+      id_paire: MR5-05
+      variante: originale
+      question: 'Combien coûte la livraison pour une commande de 99 € ? Quel est le délai de livraison ?'
+  - vars:
+      id_paire: MR5-05
+      variante: transformee
+      question: 'Quel est le délai de livraison ? Combien coûte la livraison pour une commande de 99 € ?'

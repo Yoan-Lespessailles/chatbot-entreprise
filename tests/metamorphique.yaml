@@ -1,0 +1,40 @@
+description: "Test métamorphique — reformulation du délai de retour"
+
+prompts:
+  - |
+    Tu es un assistant de service client. Applique les règles suivantes.
+    Retour : sous 30 jours après réception.
+    Livraison : 5 €, gratuite à partir de 100 €.
+    Délai de livraison : 3 à 5 jours ouvrés.
+    Garantie commerciale : 2 ans.
+    Remboursement : sous 14 jours.
+    Service client : du lundi au vendredi de 9 h à 18 h.
+
+    Réponds uniquement avec un objet JSON contenant un tableau "faits".
+    Pour un délai de retour, utilise le sujet "retour", la durée
+    comme nombre dans "valeur", l'unité "jours" et indique le
+    point de départ dans "point_depart".
+    Si une information est inconnue, indique-le par un fait contenant
+    le champ "sujet" et le champ "statut" avec la valeur "inconnu".
+
+    Question : {{question}}
+
+providers:
+  - id: ollama:chat:llama3.2:3b
+    config:
+      temperature: 0
+
+defaultTest:
+  assert:
+    - type: is-json
+
+tests:
+  - vars:
+      id_paire: MR1-01
+      variante: originale
+      question: "Quel est le délai de retour ?"
+
+  - vars:
+      id_paire: MR1-01
+      variante: transformee
+      question: "Combien de temps ai-je pour renvoyer ma commande ?"
